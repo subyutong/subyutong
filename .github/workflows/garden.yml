@@ -32,7 +32,9 @@ jobs:
           USERNAME: ${{ github.repository_owner }}
       - name: Assemble profile
         run: |
-          test -s atelier/header.svg
+          set -x
+          test -s atelier/header.????????.svg
+          grep -q 'atelier/header\.' README.md
           test -s profile-3d-contrib/profile-night-green.svg
           sed -i 's|<!-- night-garden -->|![3D contribution calendar](./profile-3d-contrib/profile-night-green.svg)|' README.md
           grep -q 'profile-night-green.svg' README.md
@@ -54,6 +56,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Remove superseded generated cards from the checkout
+        run: |
+          if [ -d atelier ]; then
+            find atelier -maxdepth 1 -type f -regextype posix-extended -regex 'atelier/[a-z0-9-]+\.[0-9a-f]{8}\.svg' -delete
+          fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: garden-profile
@@ -61,7 +68,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md atelier/*.svg profile-3d-contrib/profile-night-green.svg
+          git add -A -- README.md atelier/ profile-3d-contrib/profile-night-green.svg
           if ! git diff --cached --quiet; then
             git commit -m "Refresh garden and 3D calendar"
             git push origin HEAD:main
