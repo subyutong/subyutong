@@ -1,0 +1,100 @@
+name: Garden, 3D and Gource
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/garden.yml', 'atelier.yml']
+  schedule:
+    - cron: '23 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: profile-garden
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Readme Atelier Garden
+        uses: monokernn/readme-atelier@37869cbb55133bd8594c068a45d77e10556b2dfb
+        with:
+          commit: 'false'
+      - name: Render 3D contributions
+        uses: yoshi389111/github-profile-3d-contrib@7d95e7d4cdc028dd1e1cbd957d65f35efb12ae39
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          USERNAME: ${{ github.repository_owner }}
+      - name: Assemble profile
+        run: |
+          test -s atelier/header.svg
+          test -s profile-3d-contrib/profile-night-green.svg
+          sed -i 's|<!-- night-garden -->|![3D contribution calendar](./profile-3d-contrib/profile-night-green.svg)|' README.md
+          grep -q 'profile-night-green.svg' README.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: garden-profile
+          retention-days: 1
+          overwrite: true
+          path: |
+            README.md
+            atelier/*.svg
+            profile-3d-contrib/profile-night-green.svg
+
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: garden-profile
+      - name: Update generated profile files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md atelier/*.svg profile-3d-contrib/profile-night-green.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh garden and 3D calendar"
+            git push origin HEAD:main
+          fi
+
+  video:
+    needs: publish
+    if: always() && !cancelled() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Render Gource film
+        uses: nbprojekt/gource-action@d2fdf85904db416b69445dae5551282528e052ae
+        with:
+          gource_title: 'subyutong'
+          gource_resolution: '1080p'
+          gource_fps: '30'
+          gource_background_color: '0c211e'
+          gource_font_color: 'd4f5d4'
+          gource_seconds_per_day: '1'
+          gource_time_scale: '0.5'
+          gource_hide_items: 'mouse'
+      - name: Verify video
+        run: test -s gource/gource.mp4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: subyutong-gource
+          path: gource/gource.mp4
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
