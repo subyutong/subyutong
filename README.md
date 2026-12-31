@@ -8,7 +8,7 @@
   <img src="./atelier/languages.1b40d171.svg" width="49%" alt="Top languages"/>
 </p>
 
-<p align="center"><img src="./atelier/activity.798bb7d5.svg" width="100%" alt="Contribution activity"/></p>
+<p align="center"><img src="./atelier/activity.62821023.svg" width="100%" alt="Contribution activity"/></p>
 
 <!-- readme-atelier:end -->
 
