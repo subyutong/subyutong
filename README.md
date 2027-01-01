@@ -4,11 +4,11 @@
 <p align="center"><img src="./atelier/header.d666bb25.svg" width="100%" alt="subyutong"/></p>
 
 <p align="center">
-  <img src="./atelier/stats.898b6656.svg" width="49%" alt="GitHub stats"/>
+  <img src="./atelier/stats.0283a885.svg" width="49%" alt="GitHub stats"/>
   <img src="./atelier/languages.1b40d171.svg" width="49%" alt="Top languages"/>
 </p>
 
-<p align="center"><img src="./atelier/activity.62821023.svg" width="100%" alt="Contribution activity"/></p>
+<p align="center"><img src="./atelier/activity.4b1194a2.svg" width="100%" alt="Contribution activity"/></p>
 
 <!-- readme-atelier:end -->
 
